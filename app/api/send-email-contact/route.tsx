@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkBotId } from "botid/server";
 import nodemailer from "nodemailer";
 import { z } from "zod";
 import { renderContactInternalEmail } from "@/lib/email/templates/contact";
@@ -11,6 +12,24 @@ const contactSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  try {
+    const verification = await checkBotId({
+      advancedOptions: { checkLevel: "basic" },
+    });
+    if (verification.isBot) {
+      return NextResponse.json(
+        { ok: false, error: "Não foi possível verificar o envio." },
+        { status: 403 },
+      );
+    }
+  } catch (error) {
+    console.error("Erro ao verificar envio:", error);
+    return NextResponse.json(
+      { ok: false, error: "Verificação temporariamente indisponível." },
+      { status: 503 },
+    );
+  }
+
   try {
     const body = await req.json();
     const parsed = contactSchema.safeParse(body);

@@ -203,7 +203,11 @@ O projeto está preparado para deploy na [Vercel](https://vercel.com/) (há a pa
 1. Configure as variáveis de ambiente listadas acima em **Project Settings → Environment Variables**.
 2. Faça push para a branch conectada — a Vercel executa `pnpm build` automaticamente.
 
-Para deploy em outros ambientes basta um runtime Node 20+ capaz de rodar `pnpm build` e `pnpm start`.
+### Proteção dos formulários
+
+Os endpoints de inscrição e contato usam o [Vercel BotID](https://vercel.com/docs/botid) no modo Basic. Requisições identificadas como bots são bloqueadas antes do envio de e-mails; se a verificação falhar, o envio também é bloqueado. Em desenvolvimento local, o BotID permite as requisições por padrão, portanto a proteção real deve ser validada em um deploy na Vercel. O BotID depende da Vercel para funcionar fora do modo de desenvolvimento.
+
+Como proteção complementar, configure no painel da Vercel uma [regra de limite de requisições](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) para os POSTs de `/api/send-email` e `/api/send-email-contact`, agrupados por IP. Ajuste o limite ao uso normal, publique a regra e acompanhe bloqueios e falsos positivos em **Firewall → Traffic**. A ação **Log** não bloqueia requisições. Consulte os limites e custos do plano; o limite é contado por região e não impede, sozinho, abuso distribuído.
 
 ---
 
